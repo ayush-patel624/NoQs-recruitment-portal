@@ -4,13 +4,35 @@ spring:
     username: ${DB_USER:hireflow}
     password: ${DB_PASSWORD}
   jpa:
-    hibernate.ddl-auto: validate
     open-in-view: false
-  servlet.multipart.max-file-size: 5MB
-  servlet.multipart.max-request-size: 6MB
-management.health.mail.enabled: false
+    hibernate:
+      ddl-auto: none   # Flyway owns the schema; change it only through new V*.sql files
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+management:
+  health:
+    mail:
+      enabled: false
 app:
-  jwt.secret: ${JWT_SECRET}
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  jwt:
+    secret: ${JWT_SECRET}
+    access-ttl-seconds: 900
+  auth:
+    require-email-verification: ${REQUIRE_EMAIL_VERIFICATION:false}
+    cookie-secure: ${COOKIE_SECURE:false}
+    refresh-ttl-days: 7
+  rate-limit:
+    per-minute: ${RATE_LIMIT_PER_MINUTE:10}
+  mail:
+    from: ${MAIL_FROM:no-reply@noqs.local}
+  seed:
+    admin-email: ${SEED_ADMIN_EMAIL:}
+    admin-password: ${SEED_ADMIN_PASSWORD:}
+    demo-users: ${SEED_DEMO_USERS:false}
+    demo-password: ${SEED_DEMO_PASSWORD:}
   upload-dir: ${UPLOAD_DIR:./uploads}
   gemini:
     api-key: ${GEMINI_API_KEY:}
