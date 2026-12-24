@@ -26,7 +26,7 @@ export default function ApplicationDetail() {
     },
   });
 
-  const canBook = app?.status === 'SHORTLISTED' && Boolean(app?.assignedInterviewer);
+  const canBook = app?.status === 'SHORTLISTED';
   const canWithdraw = app && !['WITHDRAWN', 'REJECTED', 'SELECTED'].includes(app.status);
 
   return (

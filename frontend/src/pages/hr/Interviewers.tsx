@@ -1,6 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { inviteInterviewer, listInterviewers, updateInterviewer } from '../../api/interviews';
+import {
+  inviteInterviewer,
+  listInterviewers,
+  resendInterviewerInvite,
+  updateInterviewer,
+} from '../../api/interviews';
 import { useAuth } from '../../auth/AuthContext';
 import AppShell from '../../components/AppShell';
 import StateBox from '../../components/StateBox';
@@ -18,6 +23,7 @@ export default function HrInterviewers() {
   const [designation, setDesignation] = useState('');
   const [expertise, setExpertise] = useState('');
   const [formError, setFormError] = useState('');
+  const [banner, setBanner] = useState('');
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['hr-interviewers'],
@@ -60,6 +66,12 @@ export default function HrInterviewers() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['hr-interviewers'] }),
   });
 
+  const resendMutation = useMutation({
+    mutationFn: (id: string) => resendInterviewerInvite(id, token!),
+    onSuccess: () => setBanner('Invite email resent.'),
+    onError: (err) => setFormError(formatErrorMessage(err)),
+  });
+
   const handleInvite = (e: FormEvent) => {
     e.preventDefault();
     setFormError('');
@@ -79,6 +91,8 @@ export default function HrInterviewers() {
           {showInvite ? 'Close' : '+ Invite Interviewer'}
         </button>
       </div>
+
+      {banner && <div className="alert alert--success">{banner}</div>}
 
       {showInvite && (
         <form className="card stack" onSubmit={handleInvite}>
@@ -183,14 +197,28 @@ export default function HrInterviewers() {
                     <StatusBadge value={item.status} />
                   </td>
                   <td>
-                    <button
-                      type="button"
-                      className="btn btn--secondary btn--sm"
-                      disabled={toggleMutation.isPending}
-                      onClick={() => toggleMutation.mutate(item)}
-                    >
-                      {item.status === 'ACTIVE' ? 'Disable' : 'Activate'}
-                    </button>
+                    <div className="row">
+                      {item.status === 'PENDING' && (
+                        <button
+                          type="button"
+                          className="btn btn--secondary btn--sm"
+                          disabled={resendMutation.isPending}
+                          onClick={() => resendMutation.mutate(item.id)}
+                        >
+                          Resend Invite
+                        </button>
+                      )}
+                      {item.status !== 'PENDING' && (
+                        <button
+                          type="button"
+                          className="btn btn--secondary btn--sm"
+                          disabled={toggleMutation.isPending}
+                          onClick={() => toggleMutation.mutate(item)}
+                        >
+                          {item.status === 'ACTIVE' ? 'Disable' : 'Activate'}
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}

@@ -236,6 +236,24 @@ export const MOCK_APPLICATIONS: Application[] = [
     createdAt: isoHoursFromNow(-12),
     matchScore: 68,
   },
+  {
+    id: 'bbbb5555-5555-5555-5555-555555555555',
+    job: { id: 'aaaa4444-4444-4444-4444-444444444444', title: 'QA & DevOps Engineer' },
+    candidate: { id: '33333333-3333-3333-3333-333333333333', name: 'Asha Verma', email: 'asha@example.com' },
+    phone: '+91 91234 56789',
+    linkedinUrl: 'https://linkedin.com/in/ashaverma',
+    portfolioUrl: 'https://github.com/ashaverma',
+    resumeFileName: 'Asha_Verma_Resume.pdf',
+    status: 'INTERVIEW_SCHEDULED',
+    version: 2,
+    createdAt: isoHoursFromNow(-60),
+    matchScore: 81,
+    assignedInterviewer: {
+      id: '22222222-2222-2222-2222-222222222222',
+      name: 'Ravi Sharma',
+      roundNo: 1,
+    },
+  },
 ];
 
 export const MOCK_ANALYSES: Record<string, ApplicationAnalysis> = {
@@ -287,6 +305,18 @@ export const MOCK_ANALYSES: Record<string, ApplicationAnalysis> = {
     summary: 'Transferable Python skills, though missing direct NLP/LLM pipeline experience.',
     recommendation: 'HOLD',
   },
+  'bbbb5555-5555-5555-5555-555555555555': {
+    state: 'DONE',
+    matchScore: 81,
+    matchedSkills: ['Postman', 'Docker', 'PostgreSQL', 'Linux'],
+    missingSkills: ['GitHub Actions'],
+    education: ['B.Tech Computer Science (2023-2027)'],
+    projects: ['Dockerized Spring Boot & React Demo'],
+    certifications: [],
+    experienceSummary: 'Hands-on Postman API testing and container setup experience',
+    summary: 'Solid QA/Docker fundamentals for an entry-level role.',
+    recommendation: 'SHORTLIST',
+  },
 };
 
 export const MOCK_SLOTS: Slot[] = [
@@ -332,6 +362,13 @@ export const MOCK_SLOTS: Slot[] = [
     endAt: isoHoursFromNow(60, 30),
     status: 'OPEN',
   },
+  {
+    id: 'cccc7777-7777-7777-7777-777777777777',
+    interviewerId: '22222222-2222-2222-2222-222222222222',
+    startAt: isoHoursFromNow(6),
+    endAt: isoHoursFromNow(6, 30),
+    status: 'BOOKED',
+  },
 ];
 
 export const MOCK_INTERVIEWS: Interview[] = [
@@ -360,6 +397,19 @@ export const MOCK_INTERVIEWS: Interview[] = [
     endAt: MOCK_SLOTS[4].endAt,
     durationMinutes: 30,
     meetingLink: null,
+  },
+  {
+    id: 'dddd3333-3333-3333-3333-333333333333',
+    applicationId: 'bbbb5555-5555-5555-5555-555555555555',
+    roundNo: 1,
+    status: 'SCHEDULED',
+    candidate: { id: '33333333-3333-3333-3333-333333333333', name: 'Asha Verma' },
+    interviewer: { id: '22222222-2222-2222-2222-222222222222', name: 'Ravi Sharma' },
+    jobTitle: 'QA & DevOps Engineer',
+    startAt: isoHoursFromNow(6),
+    endAt: isoHoursFromNow(6, 30),
+    durationMinutes: 30,
+    meetingLink: 'https://meet.google.com/noqs-qa-r1',
   },
 ];
 

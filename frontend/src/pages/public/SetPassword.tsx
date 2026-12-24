@@ -18,8 +18,12 @@ export default function SetPassword() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+    if (password.length < 10) {
+      setError('Password must be at least 10 characters.');
+      return;
+    }
+    if (new TextEncoder().encode(password).length > 72) {
+      setError('Password must be at most 72 bytes.');
       return;
     }
     if (password !== confirm) {

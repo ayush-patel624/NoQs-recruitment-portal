@@ -1,4 +1,4 @@
-import { api } from './client';
+import { api, apiBlob } from './client';
 import type {
   Application,
   ApplicationAnalysis,
@@ -93,4 +93,20 @@ export function assignInterviewer(
 
 export function removeAssignment(assignmentId: string, token: string): Promise<void> {
   return api<void>(`/assignments/${assignmentId}`, { method: 'DELETE' }, token);
+}
+
+export async function downloadResume(
+  applicationId: string,
+  token: string,
+  fallbackName = 'resume.pdf',
+): Promise<void> {
+  const { blob, fileName } = await apiBlob(`/applications/${applicationId}/resume`, token);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName ?? fallbackName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

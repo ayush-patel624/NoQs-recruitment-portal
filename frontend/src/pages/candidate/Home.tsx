@@ -75,7 +75,7 @@ export default function CandidateHome() {
             </thead>
             <tbody>
               {items.map((app) => {
-                const canBook = app.status === 'SHORTLISTED' && Boolean(app.assignedInterviewer);
+                const canBook = app.status === 'SHORTLISTED';
                 const canWithdraw = !['WITHDRAWN', 'REJECTED', 'SELECTED'].includes(app.status);
                 return (
                   <tr key={app.id}>

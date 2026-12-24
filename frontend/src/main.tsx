@@ -24,6 +24,7 @@ import HrCandidateDetail from './pages/hr/CandidateDetail';
 import HrInterviews from './pages/hr/Interviews';
 import HrInterviewers from './pages/hr/Interviewers';
 import HrAnalytics from './pages/hr/Analytics';
+import AccountSettings from './pages/common/Settings';
 import InterviewerHome from './pages/interviewer/Home';
 import InterviewerCandidates from './pages/interviewer/Candidates';
 import InterviewerAvailability from './pages/interviewer/Availability';
@@ -160,6 +161,14 @@ createRoot(document.getElementById('root')!).render(
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/hr/settings"
+              element={
+                <ProtectedRoute allowedRoles={['HR']}>
+                  <AccountSettings />
+                </ProtectedRoute>
+              }
+            />
 
             <Route
               path="/interviewer"
@@ -198,6 +207,14 @@ createRoot(document.getElementById('root')!).render(
               element={
                 <ProtectedRoute allowedRoles={['INT']}>
                   <InterviewWorkspace />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/interviewer/settings"
+              element={
+                <ProtectedRoute allowedRoles={['INT']}>
+                  <AccountSettings />
                 </ProtectedRoute>
               }
             />

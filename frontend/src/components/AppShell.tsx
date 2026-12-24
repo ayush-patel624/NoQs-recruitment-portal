@@ -24,12 +24,14 @@ const SIDEBAR_ITEMS: Record<Role, NavItem[]> = {
     { to: '/hr/interviews', label: 'Interviews' },
     { to: '/hr/interviewers', label: 'Interviewers' },
     { to: '/hr/analytics', label: 'Analytics' },
+    { to: '/hr/settings', label: 'Settings' },
   ],
   INT: [
     { to: '/interviewer', label: 'Dashboard', end: true },
     { to: '/interviewer/candidates', label: 'Assigned Candidates' },
     { to: '/interviewer/availability', label: 'My Availability' },
     { to: '/interviewer/calendar', label: 'Calendar' },
+    { to: '/interviewer/settings', label: 'Profile' },
   ],
 };
 

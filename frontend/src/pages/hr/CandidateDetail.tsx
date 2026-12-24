@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   assignInterviewer,
+  downloadResume,
   getAnalysis,
   getApplication,
   rerunAnalysis,
@@ -36,6 +37,11 @@ export default function HrCandidateDetail() {
     queryKey: ['hr-analysis', id],
     queryFn: () => getAnalysis(id, token!),
     enabled: Boolean(token && id),
+    retry: false,
+    refetchInterval: (query) => {
+      const state = query.state.data?.state;
+      return state === 'PENDING' || state === 'RUNNING' ? 3000 : false;
+    },
   });
 
   const interviewersQuery = useQuery({
@@ -143,6 +149,17 @@ export default function HrCandidateDetail() {
               </div>
 
               <div className="row">
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() =>
+                    downloadResume(app.id, token!, app.resumeFileName ?? 'resume.pdf').catch((err) =>
+                      setActionError(formatErrorMessage(err)),
+                    )
+                  }
+                >
+                  Download Resume
+                </button>
                 {app.linkedinUrl && (
                   <a href={app.linkedinUrl} target="_blank" rel="noreferrer" className="btn btn--secondary btn--sm">
                     LinkedIn
@@ -254,36 +271,56 @@ export default function HrCandidateDetail() {
               <StateBox kind="empty" title="AI analysis not ready" description="Click Re-run AI to evaluate." />
             )}
 
-            {analysis && (
+            {analysis && (analysis.state === 'PENDING' || analysis.state === 'RUNNING') && (
+              <StateBox
+                kind="loading"
+                title={`AI screening is ${analysis.state.toLowerCase()}...`}
+                description="Extracting resume details and matching against job requirements."
+              />
+            )}
+
+            {analysis && analysis.state === 'FAILED' && (
+              <StateBox
+                kind="error"
+                title="AI screening failed"
+                description={analysis.error || 'Click Re-run AI to try again.'}
+              />
+            )}
+
+            {analysis && analysis.state === 'DONE' && (
               <div className="stack">
                 <div className="row-between">
                   <div className="kpi-card" style={{ flex: 1 }}>
                     <div className="kpi-card__label">Skill Match Score</div>
-                    <div className="kpi-card__value">{analysis.matchScore}%</div>
+                    <div className="kpi-card__value">{analysis.matchScore ?? 0}%</div>
                   </div>
                   <div className="kpi-card" style={{ flex: 1 }}>
                     <div className="kpi-card__label">AI Recommendation</div>
                     <div style={{ marginTop: '0.35rem' }}>
-                      <StatusBadge value={analysis.recommendation} />
+                      <StatusBadge value={analysis.recommendation ?? 'REVIEW'} />
                     </div>
                   </div>
                 </div>
 
-                <div>
-                  <strong>Summary</strong>
-                  <p className="page-subtitle">{analysis.summary}</p>
-                </div>
+                {analysis.summary && (
+                  <div>
+                    <strong>Summary</strong>
+                    <p className="page-subtitle">{analysis.summary}</p>
+                  </div>
+                )}
 
-                <div>
-                  <strong>Experience</strong>
-                  <p className="page-subtitle">{analysis.experienceSummary}</p>
-                </div>
+                {analysis.experienceSummary && (
+                  <div>
+                    <strong>Experience</strong>
+                    <p className="page-subtitle">{analysis.experienceSummary}</p>
+                  </div>
+                )}
 
                 <div>
                   <strong>Matched Skills</strong>
                   <div className="skills-row" style={{ marginTop: '0.35rem' }}>
-                    {analysis.matchedSkills.length > 0 ? (
-                      analysis.matchedSkills.map((skill) => (
+                    {(analysis.matchedSkills ?? []).length > 0 ? (
+                      (analysis.matchedSkills ?? []).map((skill) => (
                         <span key={skill} className="badge badge--success">
                           {skill}
                         </span>
@@ -297,8 +334,8 @@ export default function HrCandidateDetail() {
                 <div>
                   <strong>Missing Skills</strong>
                   <div className="skills-row" style={{ marginTop: '0.35rem' }}>
-                    {analysis.missingSkills.length > 0 ? (
-                      analysis.missingSkills.map((skill) => (
+                    {(analysis.missingSkills ?? []).length > 0 ? (
+                      (analysis.missingSkills ?? []).map((skill) => (
                         <span key={skill} className="badge badge--warning">
                           {skill}
                         </span>
@@ -309,11 +346,11 @@ export default function HrCandidateDetail() {
                   </div>
                 </div>
 
-                {analysis.projects.length > 0 && (
+                {(analysis.projects ?? []).length > 0 && (
                   <div>
                     <strong>Extracted Projects</strong>
                     <ul>
-                      {analysis.projects.map((p) => (
+                      {(analysis.projects ?? []).map((p) => (
                         <li key={p}>{p}</li>
                       ))}
                     </ul>

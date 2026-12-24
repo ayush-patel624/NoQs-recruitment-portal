@@ -41,7 +41,7 @@ import type {
   UpdateProfileRequest,
 } from '../types/api';
 
-const STATE_KEY = 'hireflow_mock_state_v4';
+const STATE_KEY = 'hireflow_mock_state_v5';
 
 interface MockState {
   accounts: MockAccount[];
@@ -159,8 +159,8 @@ export async function handleMockRequest<T>(
     const name = (payload?.name ?? '').trim();
     const email = (payload?.email ?? '').trim().toLowerCase();
     const password = payload?.password ?? '';
-    if (!name || !email || password.length < 6) {
-      throwApiError(400, 'VALIDATION_FAILED', 'Name, email, and password (min 6 chars) are required');
+    if (!name || !email || password.length < 10) {
+      throwApiError(400, 'VALIDATION_FAILED', 'Name, email, and password (min 10 chars) are required');
     }
     if (state.accounts.some((a) => a.email?.toLowerCase() === email)) {
       throwApiError(409, 'EMAIL_TAKEN', 'An account with this email already exists');
@@ -371,6 +371,21 @@ export async function handleMockRequest<T>(
     return app as T;
   }
 
+  if (pathname.match(/^\/applications\/[^/]+\/resume$/) && method === 'GET') {
+    const caller = requireUser(state, token);
+    const id = pathname.split('/')[2];
+    const app = state.applications.find((a) => a.id === id);
+    if (!app) throwApiError(404, 'NOT_FOUND', 'Application not found');
+    if (caller.role === 'CAN' && app.candidate.id !== caller.id) {
+      throwApiError(403, 'FORBIDDEN', 'Access denied');
+    }
+    if (caller.role === 'INT' && app.assignedInterviewer?.id !== caller.id) {
+      throwApiError(403, 'FORBIDDEN', 'Not assigned to this candidate');
+    }
+    const content = `Mock Resume for ${app.candidate.name}\nRole: ${app.job.title}\nFile: ${app.resumeFileName ?? 'resume.pdf'}`;
+    return new Blob([content], { type: 'text/plain' }) as T;
+  }
+
   if (pathname.match(/^\/applications\/[^/]+\/withdraw$/) && method === 'POST') {
     const candidate = requireRole(state, token, ['CAN']);
     const id = pathname.split('/')[2];
@@ -484,6 +499,14 @@ export async function handleMockRequest<T>(
     });
     saveState(state);
     return created as T;
+  }
+
+  if (pathname.match(/^\/interviewers\/[^/]+\/invite$/) && method === 'POST') {
+    requireRole(state, token, ['HR']);
+    const id = pathname.split('/')[2];
+    const interviewer = state.interviewers.find((i) => i.id === id);
+    if (!interviewer) throwApiError(404, 'NOT_FOUND', 'Interviewer not found');
+    return undefined as T;
   }
 
   if (pathname.startsWith('/interviewers/') && method === 'PATCH') {
