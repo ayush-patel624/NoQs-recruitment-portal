@@ -141,15 +141,16 @@ export interface Application {
 
 export interface ApplicationAnalysis {
   state: 'PENDING' | 'RUNNING' | 'DONE' | 'FAILED';
-  matchScore: number;
-  matchedSkills: string[];
-  missingSkills: string[];
-  education: string[];
-  projects: string[];
-  certifications: string[];
-  experienceSummary: string;
-  summary: string;
-  recommendation: string;
+  matchScore?: number;
+  matchedSkills?: string[];
+  missingSkills?: string[];
+  education?: string[];
+  projects?: string[];
+  certifications?: string[];
+  experienceSummary?: string;
+  summary?: string;
+  recommendation?: string;
+  error?: string;
 }
 
 export interface SubmitApplicationData {
@@ -162,6 +163,7 @@ export interface SubmitApplicationData {
 
 export interface Interviewer {
   id: string;
+  userId?: string;
   name: string;
   email: string;
   designation: string;

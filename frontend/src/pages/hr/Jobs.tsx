@@ -54,7 +54,23 @@ export default function HrJobs() {
   });
 
   const closeMutation = useMutation({
-    mutationFn: (job: Job) => updateJob(job.id, { ...job, status: 'CLOSED' }, token!),
+    mutationFn: (job: Job) =>
+      updateJob(
+        job.id,
+        {
+          title: job.title,
+          description: job.description,
+          department: job.department,
+          requiredSkills: job.requiredSkills,
+          experience: job.experience,
+          education: job.education,
+          type: job.type,
+          openings: job.openings,
+          deadline: job.deadline,
+          status: 'CLOSED',
+        },
+        token!,
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['hr-jobs'] });
       queryClient.invalidateQueries({ queryKey: ['jobs'] });

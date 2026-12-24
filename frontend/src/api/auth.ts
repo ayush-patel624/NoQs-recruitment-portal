@@ -21,6 +21,11 @@ export async function login(payload: LoginRequest): Promise<LoginResponse> {
   return { ...res, user: normalizeUser(res.user) };
 }
 
+export async function refresh(): Promise<LoginResponse> {
+  const res = await api<LoginResponse>('/auth/refresh', { method: 'POST' });
+  return { ...res, user: normalizeUser(res.user) };
+}
+
 export function register(payload: RegisterRequest): Promise<RegisterResponse> {
   return api<RegisterResponse>('/auth/register', {
     method: 'POST',

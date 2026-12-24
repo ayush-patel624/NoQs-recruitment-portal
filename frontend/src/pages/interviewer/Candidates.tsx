@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { listApplications } from '../../api/applications';
+import { downloadResume, listApplications } from '../../api/applications';
 import { listInterviews } from '../../api/interviews';
 import { useAuth } from '../../auth/AuthContext';
 import AppShell from '../../components/AppShell';
@@ -10,6 +11,7 @@ import { formatErrorMessage } from '../../components/format';
 
 export default function InterviewerCandidates() {
   const { token } = useAuth();
+  const [downloadError, setDownloadError] = useState('');
 
   const appsQuery = useQuery({
     queryKey: ['interviewer-candidates'],
@@ -34,6 +36,8 @@ export default function InterviewerCandidates() {
           <p className="page-subtitle">Candidates assigned to you by HR for interview rounds.</p>
         </div>
       </div>
+
+      {downloadError && <div className="alert alert--error">{downloadError}</div>}
 
       {appsQuery.isLoading && <StateBox kind="loading" title="Loading assigned candidates..." />}
       {appsQuery.isError && (
@@ -72,8 +76,21 @@ export default function InterviewerCandidates() {
                       <div className="muted-note">{app.candidate.email}</div>
                     </td>
                     <td>{app.job.title}</td>
-                    <td>Round {app.assignedInterviewer?.roundNo ?? 1}</td>
-                    <td>{app.resumeFileName ?? 'Uploaded'}</td>
+                    <td>Round {booked?.roundNo ?? app.assignedInterviewer?.roundNo ?? 1}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--sm"
+                        onClick={() => {
+                          setDownloadError('');
+                          downloadResume(app.id, token!, app.resumeFileName ?? 'resume.pdf').catch((err) =>
+                            setDownloadError(formatErrorMessage(err)),
+                          );
+                        }}
+                      >
+                        {app.resumeFileName ?? 'Download'}
+                      </button>
+                    </td>
                     <td>
                       <StatusBadge value={app.status} />
                     </td>

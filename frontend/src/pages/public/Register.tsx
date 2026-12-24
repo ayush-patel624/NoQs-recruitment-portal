@@ -21,8 +21,12 @@ export default function Register() {
     setError('');
     setSuccess('');
 
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+    if (password.length < 10) {
+      setError('Password must be at least 10 characters.');
+      return;
+    }
+    if (new TextEncoder().encode(password).length > 72) {
+      setError('Password must be at most 72 bytes.');
       return;
     }
     if (password !== confirmPassword) {
@@ -33,8 +37,8 @@ export default function Register() {
     setSubmitting(true);
     try {
       await register({ name, email, password });
-      setSuccess('Account created. Redirecting to sign in...');
-      setTimeout(() => navigate('/login'), 900);
+      setSuccess('Account created. If email verification is enabled, check your inbox before signing in.');
+      setTimeout(() => navigate('/login'), 1200);
     } catch (err) {
       setError(formatErrorMessage(err, 'Could not create account'));
     } finally {
@@ -98,7 +102,7 @@ export default function Register() {
                 className="input"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
+                placeholder="Minimum 10 characters"
                 required
               />
             </div>

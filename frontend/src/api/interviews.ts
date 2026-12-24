@@ -34,6 +34,10 @@ export function updateInterviewer(
   );
 }
 
+export function resendInterviewerInvite(id: string, token: string): Promise<void> {
+  return api<void>(`/interviewers/${id}/invite`, { method: 'POST' }, token);
+}
+
 export function createSlots(payload: CreateSlotsRequest, token: string): Promise<CreateSlotsResponse> {
   return api<CreateSlotsResponse>('/slots', { method: 'POST', body: JSON.stringify(payload) }, token);
 }
